@@ -93,8 +93,8 @@
     background: var(--gradient-sunset);
   }
 
-  .bg-gradient-dark {
-    background: var(--gradient-dark);
+  .bg-gradient-beach {
+    background: var(--gradient-beach);
   }
 
   .bg-gradient-card {
@@ -110,9 +110,9 @@
   }
 
   .glass-card {
-    background: hsl(20, 18%, 12%, 0.8);
+    background: hsl(35, 50%, 92%, 0.85);
     backdrop-filter: blur(12px);
-    border: 1px solid hsl(20, 15%, 20%, 0.5);
+    border: 1px solid hsl(30, 25%, 82%, 0.5);
   }
 }
 
