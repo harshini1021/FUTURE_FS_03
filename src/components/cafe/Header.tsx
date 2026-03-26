@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Menu, X, Coffee, ShoppingCart } from "lucide-react";
+import { Menu, X, Coffee, LogOut, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -14,11 +16,17 @@ const navLinks = [
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, signOut } = useAuth();
 
   const scrollTo = (id: string) => {
     setMobileOpen(false);
     const el = document.querySelector(id);
     el?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Signed out successfully!");
   };
 
   return (
@@ -43,13 +51,29 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
-          <Link
-            to="/auth"
-            className="hidden md:inline-flex px-5 py-2 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-          >
-            Sign In
-          </Link>
+        <div className="flex items-center gap-3">
+          {user ? (
+            <div className="hidden md:flex items-center gap-3">
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <User className="w-4 h-4" />
+                {user.user_metadata?.full_name || user.email?.split("@")[0]}
+              </span>
+              <button
+                onClick={handleSignOut}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm font-semibold text-foreground hover:border-primary hover:text-primary transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/auth"
+              className="hidden md:inline-flex px-5 py-2 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+            >
+              Sign In
+            </Link>
+          )}
           <button
             className="md:hidden text-foreground"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -77,13 +101,22 @@ const Header = () => {
                   {link.label}
                 </button>
               ))}
-              <Link
-                to="/auth"
-                className="mt-2 px-5 py-2 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-sm text-center"
-                onClick={() => setMobileOpen(false)}
-              >
-                Sign In
-              </Link>
+              {user ? (
+                <button
+                  onClick={() => { setMobileOpen(false); handleSignOut(); }}
+                  className="mt-2 px-5 py-2 rounded-lg border border-border text-foreground font-semibold text-sm text-center"
+                >
+                  Sign Out
+                </button>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="mt-2 px-5 py-2 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-sm text-center"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Sign In
+                </Link>
+              )}
             </nav>
           </motion.div>
         )}
