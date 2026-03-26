@@ -1,47 +1,20 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Coffee, Eye, EyeOff, Heart } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Coffee, Eye, EyeOff } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-
-    try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: form.email,
-          password: form.password,
-        });
-        if (error) throw error;
-        toast.success("Welcome back to Sunset Café! 💜");
-        navigate("/");
-      } else {
-        const { error } = await supabase.auth.signUp({
-          email: form.email,
-          password: form.password,
-          options: {
-            data: { full_name: form.name },
-            emailRedirectTo: window.location.origin,
-          },
-        });
-        if (error) throw error;
-        toast.success("Account created! Welcome to Sunset Café! 🌸");
-        navigate("/");
-      }
-    } catch (error: any) {
-      toast.error(error.message || "Something went wrong");
-    } finally {
-      setLoading(false);
+    if (isLogin) {
+      toast.success("Welcome back to Sunset Café!");
+    } else {
+      toast.success("Account created! Welcome to Sunset Café!");
     }
   };
 
@@ -50,31 +23,30 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4" style={{ background: "linear-gradient(135deg, hsl(270, 30%, 97%), hsl(25, 90%, 95%))" }}>
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        className="w-full max-w-md glass-card rounded-3xl p-8 shadow-card"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-md glass-card rounded-2xl p-8"
       >
         <Link to="/" className="flex items-center gap-2 justify-center mb-8 group">
           <Coffee className="w-8 h-8 text-primary transition-transform group-hover:rotate-12" />
           <span className="font-heading text-2xl font-bold text-gradient-sunset">
             Sunset Café
           </span>
-          <Heart className="w-4 h-4 text-peach animate-bounce-gentle" />
         </Link>
 
         <h2 className="font-heading text-3xl font-bold text-foreground text-center mb-2">
-          {isLogin ? "Welcome Back! 💜" : "Join Us! 🌸"}
+          {isLogin ? "Welcome Back" : "Create Account"}
         </h2>
         <p className="text-muted-foreground text-center text-sm mb-8">
-          {isLogin ? "Sign in to your cozy account" : "Create your Sunset Café account"}
+          {isLogin ? "Sign in to access your account" : "Join the Sunset Café family"}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {!isLogin && (
             <div>
-              <label className="block text-sm text-muted-foreground mb-2 font-medium">Full Name</label>
+              <label className="block text-sm text-muted-foreground mb-2">Full Name</label>
               <input
                 type="text"
                 name="name"
@@ -82,14 +54,14 @@ const Auth = () => {
                 onChange={handleChange}
                 required={!isLogin}
                 maxLength={100}
-                className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                placeholder="Your lovely name"
+                className="w-full px-4 py-3 rounded-lg bg-muted border border-border text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
+                placeholder="Your name"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-sm text-muted-foreground mb-2 font-medium">Email</label>
+            <label className="block text-sm text-muted-foreground mb-2">Email</label>
             <input
               type="email"
               name="email"
@@ -97,13 +69,13 @@ const Auth = () => {
               onChange={handleChange}
               required
               maxLength={255}
-              className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-muted border border-border text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors"
               placeholder="your@email.com"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-muted-foreground mb-2 font-medium">Password</label>
+            <label className="block text-sm text-muted-foreground mb-2">Password</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -113,7 +85,7 @@ const Auth = () => {
                 required
                 minLength={6}
                 maxLength={128}
-                className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all pr-12"
+                className="w-full px-4 py-3 rounded-lg bg-muted border border-border text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors pr-12"
                 placeholder="••••••••"
               />
               <button
@@ -128,10 +100,9 @@ const Auth = () => {
 
           <button
             type="submit"
-            disabled={loading}
-            className="w-full px-8 py-4 rounded-xl bg-gradient-sunset text-primary-foreground font-bold text-lg shadow-glow hover:opacity-90 transition-all disabled:opacity-50"
+            className="w-full px-8 py-4 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-lg shadow-glow hover:opacity-90 transition-opacity"
           >
-            {loading ? "Please wait..." : isLogin ? "Sign In 💜" : "Create Account 🌸"}
+            {isLogin ? "Sign In" : "Create Account"}
           </button>
         </form>
 
@@ -139,7 +110,7 @@ const Auth = () => {
           {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
           <button
             onClick={() => setIsLogin(!isLogin)}
-            className="text-primary hover:underline font-bold"
+            className="text-primary hover:underline font-semibold"
           >
             {isLogin ? "Sign Up" : "Sign In"}
           </button>

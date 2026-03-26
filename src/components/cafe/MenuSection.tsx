@@ -1,10 +1,5 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ShoppingCart, Heart } from "lucide-react";
-import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
-import { useCart } from "@/contexts/CartContext";
-import { useNavigate } from "react-router-dom";
 
 import chai from "@/assets/menu/chai.jpg";
 import filterCoffee from "@/assets/menu/filter-coffee.jpg";
@@ -66,21 +61,8 @@ const categories: Category[] = ["All", "Beverages", "Snacks", "Main Course", "De
 
 const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("All");
-  const { user } = useAuth();
-  const { addItem } = useCart();
-  const navigate = useNavigate();
 
   const filtered = activeCategory === "All" ? menuItems : menuItems.filter((i) => i.category === activeCategory);
-
-  const handleAddToCart = (item: MenuItem) => {
-    if (!user) {
-      toast.error("Please sign in to add items to cart 💜");
-      navigate("/auth");
-      return;
-    }
-    addItem({ name: item.name, price: item.price, image: item.image });
-    toast.success(`${item.name} added to cart! 🛒`);
-  };
 
   return (
     <section id="menu" className="py-24 bg-gradient-dark">
@@ -91,8 +73,8 @@ const MenuSection = () => {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <p className="text-primary font-body uppercase tracking-[0.3em] text-sm mb-3 font-semibold">
-            Our Specialities ✨
+          <p className="text-primary font-body uppercase tracking-[0.3em] text-sm mb-3">
+            Our Specialities
           </p>
           <h2 className="font-heading text-5xl md:text-6xl font-bold text-gradient-sunset mb-4">
             The Menu
@@ -102,15 +84,16 @@ const MenuSection = () => {
           </p>
         </motion.div>
 
+        {/* Category filters */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-6 py-2 rounded-full font-body text-sm uppercase tracking-wider transition-all font-semibold ${
+              className={`px-6 py-2 rounded-full font-body text-sm uppercase tracking-wider transition-all ${
                 activeCategory === cat
                   ? "bg-gradient-sunset text-primary-foreground shadow-glow"
-                  : "border border-border text-muted-foreground hover:border-primary hover:text-primary bg-card"
+                  : "border border-border text-muted-foreground hover:border-primary hover:text-primary"
               }`}
             >
               {cat}
@@ -118,6 +101,7 @@ const MenuSection = () => {
           ))}
         </div>
 
+        {/* Menu grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filtered.map((item, i) => (
             <motion.div
@@ -126,7 +110,7 @@ const MenuSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.05 }}
-              className="group bg-card rounded-2xl overflow-hidden shadow-card hover:shadow-glow transition-all duration-300 hover:-translate-y-1 border border-border"
+              className="group bg-gradient-card rounded-xl overflow-hidden shadow-card hover:shadow-glow transition-all duration-300 hover:-translate-y-1"
             >
               <div className="relative overflow-hidden h-48">
                 <img
@@ -137,13 +121,13 @@ const MenuSection = () => {
                   height={512}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-card/60 to-transparent" />
-                <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold bg-primary/90 text-primary-foreground">
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+                <span className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
                   {item.category}
                 </span>
               </div>
               <div className="p-5">
-                <h3 className="font-heading text-xl font-bold text-foreground mb-1">
+                <h3 className="font-heading text-xl font-semibold text-foreground mb-1">
                   {item.name}
                 </h3>
                 <p className="text-muted-foreground text-sm mb-3 line-clamp-2">
@@ -153,11 +137,8 @@ const MenuSection = () => {
                   <span className="text-2xl font-heading font-bold text-primary">
                     ₹{item.price}
                   </span>
-                  <button
-                    onClick={() => handleAddToCart(item)}
-                    className="px-4 py-2 rounded-xl bg-gradient-sunset text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity flex items-center gap-1.5"
-                  >
-                    <ShoppingCart className="w-4 h-4" /> Add
+                  <button className="px-4 py-2 rounded-lg bg-gradient-sunset text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity">
+                    Add to Cart
                   </button>
                 </div>
               </div>
