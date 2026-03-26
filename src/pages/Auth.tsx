@@ -1,20 +1,50 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Coffee, Eye, EyeOff } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (user) navigate("/", { replace: true });
+  }, [user, navigate]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLogin) {
-      toast.success("Welcome back to Sunset Café!");
-    } else {
-      toast.success("Account created! Welcome to Sunset Café!");
+    setLoading(true);
+    try {
+      if (isLogin) {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: form.email,
+          password: form.password,
+        });
+        if (error) throw error;
+        toast.success("Welcome back to Sunset Café! 🌸");
+        navigate("/");
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email: form.email,
+          password: form.password,
+          options: { data: { full_name: form.name } },
+        });
+        if (error) throw error;
+        toast.success("Account created! Welcome to Sunset Café! 🌸");
+        navigate("/");
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -100,9 +130,10 @@ const Auth = () => {
 
           <button
             type="submit"
-            className="w-full px-8 py-4 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-lg shadow-glow hover:opacity-90 transition-opacity"
+            disabled={loading}
+            className="w-full px-8 py-4 rounded-lg bg-gradient-sunset text-primary-foreground font-semibold text-lg shadow-glow hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {isLogin ? "Sign In" : "Create Account"}
+            {loading ? "Please wait..." : isLogin ? "Sign In" : "Create Account"}
           </button>
         </form>
 

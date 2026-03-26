@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 
 import chai from "@/assets/menu/chai.jpg";
 import filterCoffee from "@/assets/menu/filter-coffee.jpg";
@@ -61,11 +64,22 @@ const categories: Category[] = ["All", "Beverages", "Snacks", "Main Course", "De
 
 const MenuSection = () => {
   const [activeCategory, setActiveCategory] = useState<Category>("All");
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const filtered = activeCategory === "All" ? menuItems : menuItems.filter((i) => i.category === activeCategory);
 
+  const handleAddToCart = (itemName: string) => {
+    if (!user) {
+      toast.error("Please sign in to add items to cart 🌸");
+      navigate("/auth");
+      return;
+    }
+    toast.success(`${itemName} added to cart! 🛒`);
+  };
+
   return (
-    <section id="menu" className="py-24 bg-gradient-dark">
+    <section id="menu" className="py-24">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -137,7 +151,10 @@ const MenuSection = () => {
                   <span className="text-2xl font-heading font-bold text-primary">
                     ₹{item.price}
                   </span>
-                  <button className="px-4 py-2 rounded-lg bg-gradient-sunset text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity">
+                  <button
+                    onClick={() => handleAddToCart(item.name)}
+                    className="px-4 py-2 rounded-lg bg-gradient-sunset text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity"
+                  >
                     Add to Cart
                   </button>
                 </div>
