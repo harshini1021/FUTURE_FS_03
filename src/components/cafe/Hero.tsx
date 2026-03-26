@@ -21,7 +21,7 @@ const Hero = () => {
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(180deg, transparent 0%, hsl(30, 40%, 95%) 95%)",
+            background: "linear-gradient(180deg, transparent 0%, hsl(350, 30%, 97%) 95%)",
           }}
         />
       </div>
