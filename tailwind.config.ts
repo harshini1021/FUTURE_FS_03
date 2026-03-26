@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ['Cormorant Garamond', 'serif'],
-        body: ['Mulish', 'sans-serif'],
+        heading: ['Playfair Display', 'serif'],
+        body: ['Nunito', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -53,9 +53,12 @@ export default {
         },
         gold: "hsl(var(--gold))",
         cream: "hsl(var(--cream))",
-        "sunset-glow": "hsl(var(--sunset-glow))",
-        "sunset-warm": "hsl(var(--sunset-warm))",
-        "sunset-deep": "hsl(var(--sunset-deep))",
+        "sunset-orange": "hsl(var(--sunset-orange))",
+        "sunset-coral": "hsl(var(--sunset-coral))",
+        "sunset-pink": "hsl(var(--sunset-pink))",
+        "beach-sand": "hsl(var(--beach-sand))",
+        "beach-sea": "hsl(var(--beach-sea))",
+        "beach-sky": "hsl(var(--beach-sky))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
